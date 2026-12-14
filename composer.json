@@ -1,0 +1,10 @@
+{
+    "name": "auditlane/netcalc",
+    "description": "Dependency-free IPv4/IPv6 subnet, wildcard, range and VLSM calculators with a CLI.",
+    "type": "library",
+    "license": "MIT",
+    "require": { "php": ">=8.1" },
+    "autoload": { "psr-4": { "Auditlane\\": "src/" } },
+    "bin": ["bin/auditlane"],
+    "keywords": ["subnet", "cidr", "vlsm", "ipv6", "network", "calculator"]
+}

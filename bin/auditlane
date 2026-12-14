@@ -1,0 +1,68 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . "/../src/Net.php";
+
+use Auditlane\Net;
+
+function out(array $rows): void
+{
+    $w = 0;
+    foreach (array_keys($rows) as $k) {
+        $w = max($w, strlen((string)$k));
+    }
+    foreach ($rows as $k => $v) {
+        echo str_pad((string)$k, $w + 2) . (is_array($v) ? implode(', ', $v) : $v) . "\n";
+    }
+}
+
+$usage = <<<TXT
+Auditlane netcalc
+
+Usage:
+  auditlane subnet 192.168.1.0/24
+  auditlane wildcard 255.255.255.0        (also: /24, 0.0.0.255)
+  auditlane range 10.0.0.1 10.0.0.50
+  auditlane vlsm 192.168.0.0/24 100 50 20 10
+  auditlane ipv6 2001:db8::/32 48 [count]
+TXT;
+
+$a = $argv;
+array_shift($a);
+$cmd = $a[0] ?? '';
+try {
+    switch ($cmd) {
+        case 'subnet':
+            out(Net::subnet($a[1] ?? ''));
+            break;
+        case 'wildcard':
+            out(Net::wildcard($a[1] ?? ''));
+            break;
+        case 'range':
+            $s = $a[1] ?? '';
+            $e = $a[2] ?? '';
+            out([
+                'addresses' => Net::ip2int($e) - Net::ip2int($s) + 1,
+                'exact cover' => Net::rangeToCidrs($s, $e),
+                'smallest single block' => Net::smallestContaining($s, $e),
+            ]);
+            break;
+        case 'vlsm':
+            $hosts = array_map('intval', array_slice($a, 2));
+            foreach (Net::vlsm($a[1] ?? '', $hosts) as $s) {
+                echo sprintf("%-18s need %-6d usable %-6d %s - %s\n", $s['cidr'], $s['requested_hosts'], $s['usable_hosts'], $s['first_host'], $s['last_host']);
+            }
+            break;
+        case 'ipv6':
+            $r = Net::ipv6Split($a[1] ?? '', (int)($a[2] ?? 0), (int)($a[3] ?? 16));
+            echo "Total /{$r['new_prefix']} subnets: {$r['total']}\n" . implode("\n", $r['subnets']) . "\n";
+            break;
+        default:
+            fwrite(STDERR, $usage . "\n");
+            exit(1);
+    }
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Error: ' . $e->getMessage() . "\n");
+    exit(2);
+}
