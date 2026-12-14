@@ -9,11 +9,7 @@ Published by ITCM (IT Consulting Management). Browser versions of these calculat
 
 ## Install
 
-```
-composer require auditlane/netcalc
-```
-
-or just copy `src/Net.php` into your project. There are no dependencies.
+Copy `src/Net.php` into your project and `require` it. There are no dependencies.
 
 ## Command line
 
